@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المصحف الشريف</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade', serif;
+            background: linear-gradient(135deg, #1e3c1e 0%, #2a5a2a 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #d4af37;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            color: #d4af37;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: #e0e0e0;
+        }
+
+        /* Main Container */
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 20px auto;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        /* Sidebar - Surah List */
+        .sidebar {
+            flex: 0 0 300px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            height: calc(100vh - 200px);
+            overflow-y: auto;
+            border: 1px solid #d4af37;
+        }
+
+        .sidebar h2 {
+            color: #d4af37;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #d4af37;
+            font-size: 1.8em;
+        }
+
+        .surah-list {
+            list-style: none;
+        }
+
+        .surah-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .surah-item:hover {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: #d4af37;
+            transform: translateX(-5px);
+        }
+
+        .surah-item.active {
+            background: rgba(212, 175, 55, 0.3);
+            border-color: #d4af37;
+        }
+
+        .surah-number {
+            background: #d4af37;
+            color: #1e3c1e;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        .surah-name {
+            flex: 1;
+            margin-right: 15px;
+            font-size: 1.2em;
+        }
+
+        .surah-detail {
+            font-size: 0.9em;
+            color: #d4af37;
+        }
+
+        /* Main Content - Quran Text */
+        .main-content {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid #d4af37;
+            height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .surah-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .surah-header h2 {
+            color: #d4af37;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .surah-header p {
+            color: #e0e0e0;
+            font-size: 1.2em;
+        }
+
+        .basmalah {
+            text-align: center;
+            font-size: 2em;
+            color: #d4af37;
+            margin: 30px 0;
+            font-family: 'Amiri', 'Traditional Arabic', serif;
+            line-height: 2;
+        }
+
+        .ayah-container {
+            font-size: 1.8em;
+            line-height: 2;
+            text-align: justify;
+            word-spacing: 5px;
+        }
+
+        .ayah {
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .ayah:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 5px;
+            padding: 5px;
+        }
+
+        .ayah-number {
+            display: inline-block;
+            background: #d4af37;
+            color: #1e3c1e;
+            width: 30px;
+            height: 30px;
+            text-align: center;
+            line-height: 30px;
+            border-radius: 50%;
+            font-size: 0.6em;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        /* Search Box */
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1.1em;
+            border: 1px solid #d4af37;
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b8960f;
+        }
+
+        /* Loading Animation */
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.5em;
+            color: #d4af37;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                flex: auto;
+                height: 300px;
+            }
+            
+            .main-content {
+                height: auto;
+                min-height: 500px;
+            }
+            
+            .ayah-container {
+                font-size: 1.4em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>القرآن الكريم</h1>
+        <p>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar with Surahs -->
+        <div class="sidebar">
+            <h2>سور القرآن</h2>
+            <div class="search-box">
+                <input type="text" id="surahSearch" placeholder="ابحث عن سورة..." onkeyup="filterSurahs()">
+            </div>
+            <ul class="surah-list" id="surahList"></ul>
+        </div>
+
+        <!-- Main Content with Ayahs -->
+        <div class="main-content" id="quranContent">
+            <div class="loading" id="loadingMessage">
+                اختر سورة من القائمة لعرضها
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quran Data - All 114 Surahs
+        const quranData = [
+            { number: 1, name: "الفاتحة", englishName: "Al-Fatihah", numberOfAyahs: 7, type: "مكية" },
+            { number: 2, name: "البقرة", englishName: "Al-Baqarah", numberOfAyahs: 286, type: "مدنية" },
+            { number: 3, name: "آل عمران", englishName: "Aal-Imran", numberOfAyahs: 200, type: "مدنية" },
+            { number: 4, name: "النساء", englishName: "An-Nisa", numberOfAyahs: 176, type: "مدنية" },
+            { number: 5, name: "المائدة", englishName: "Al-Maidah", numberOfAyahs: 120, type: "مدنية" },
+            { number: 6, name: "الأنعام", englishName: "Al-An'am", numberOfAyahs: 165, type: "مكية" },
+            { number: 7, name: "الأعراف", englishName: "Al-A'raf", numberOfAyahs: 206, type: "مكية" },
+            { number: 8, name: "الأنفال", englishName: "Al-Anfal", numberOfAyahs: 75, type: "مدنية" },
+            { number: 9, name: "التوبة", englishName: "At-Tawbah", numberOfAyahs: 129, type: "مدنية" },
+            { number: 10, name: "يونس", englishName: "Yunus", numberOfAyahs: 109, type: "مكية" },
+            { number: 11, name: "هود", englishName: "Hud", numberOfAyahs: 123, type: "مكية" },
+            { number: 12, name: "يوسف", englishName: "Yusuf", numberOfAyahs: 111, type: "مكية" },
+            { number: 13, name: "الرعد", englishName: "Ar-Ra'd", numberOfAyahs: 43, type: "مدنية" },
+            { number: 14, name: "إبراهيم", englishName: "Ibrahim", numberOfAyahs: 52, type: "مكية" },
+            { number: 15, name: "الحجر", englishName: "Al-Hijr", numberOfAyahs: 99, type: "مكية" },
+            { number: 16, name: "النحل", englishName: "An-Nahl", numberOfAyahs: 128, type: "مكية" },
+            { number: 17, name: "الإسراء", englishName: "Al-Isra", numberOfAyahs: 111, type: "مكية" },
+            { number: 18, name: "الكهف", englishName: "Al-Kahf", numberOfAyahs: 110, type: "مكية" },
+            { number: 19, name: "مريم", englishName: "Maryam", numberOfAyahs: 98, type: "مكية" },
+            { number: 20, name: "طه", englishName: "Taha", numberOfAyahs: 135, type: "مكية" },
+            { number: 21, name: "الأنبياء", englishName: "Al-Anbiya", numberOfAyahs: 112, type: "مكية" },
+            { number: 22, name: "الحج", englishName: "Al-Hajj", numberOfAyahs: 78, type: "مدنية" },
+            { number: 23, name: "المؤمنون", englishName: "Al-Mu'minun", numberOfAyahs: 118, type: "مكية" },
+            { number: 24, name: "النور", englishName: "An-Nur", numberOfAyahs: 64, type: "مدنية" },
+            { number: 25, name: "الفرقان", englishName: "Al-Furqan", numberOfAyahs: 77, type: "مكية" },
+            { number: 26, name: "الشعراء", englishName: "Ash-Shu'ara", numberOfAyahs: 227, type: "مكية" },
+            { number: 27, name: "النمل", englishName: "An-Naml", numberOfAyahs: 93, type: "مكية" },
+            { number: 28, name: "القصص", englishName: "Al-Qasas", numberOfAyahs: 88, type: "مكية" },
+            { number: 29, name: "العنكبوت", englishName: "Al-Ankabut", numberOfAyahs: 69, type: "مكية" },
+            { number: 30, name: "الروم", englishName: "Ar-Rum", numberOfAyahs: 60, type: "مكية" },
+            { number: 31, name: "لقمان", englishName: "Luqman", numberOfAyahs: 34, type: "مكية" },
+            { number: 32, name: "السجدة", englishName: "As-Sajdah", numberOfAyahs: 30, type: "مكية" },
+            { number: 33, name: "الأحزاب", englishName: "Al-Ahzab", numberOfAyahs: 73, type: "مدنية" },
+            { number: 34, name: "سبإ", englishName: "Saba", numberOfAyahs: 54, type: "مكية" },
+            { number: 35, name: "فاطر", englishName: "Fatir", numberOfAyahs: 45, type: "مكية" },
+            { number: 36, name: "يس", englishName: "Ya-Sin", numberOfAyahs: 83, type: "مكية" },
+            { number: 37, name: "الصافات", englishName: "As-Saffat", numberOfAyahs: 182, type: "مكية" },
+            { number: 38, name: "ص", englishName: "Sad", numberOfAyahs: 88, type: "مكية" },
+            { number: 39, name: "الزمر", englishName: "Az-Zumar", numberOfAyahs: 75, type: "مكية" },
+            { number: 40, name: "غافر", englishName: "Ghafir", numberOfAyahs: 85, type: "مكية" },
+            { number: 41, name: "فصلت", englishName: "Fussilat", numberOfAyahs: 54, type: "مكية" },
+            { number: 42, name: "الشورى", englishName: "Ash-Shura", numberOfAyahs: 53, type: "مكية" },
+            { number: 43, name: "الزخرف", englishName: "Az-Zukhruf", numberOfAyahs: 89, type: "مكية" },
+            { number: 44, name: "الدخان", englishName: "Ad-Dukhan", numberOfAyahs: 59, type: "مكية" },
+            { number: 45, name: "الجاثية", englishName: "Al-Jathiyah", numberOfAyahs: 37, type: "مكية" },
+            { number: 46, name: "الأحقاف", englishName: "Al-Ahqaf", numberOfAyahs: 35, type: "مكية" },
+            { number: 47, name: "محمد", englishName: "Muhammad", numberOfAyahs: 38, type: "مدنية" },
+            { number: 48, name: "الفتح", englishName: "Al-Fath", numberOfAyahs: 29, type: "مدنية" },
+            { number: 49, name: "الحجرات", englishName: "Al-Hujurat", numberOfAyahs: 18, type: "مدنية" },
+            { number: 50, name: "ق", englishName: "Qaf", numberOfAyahs: 45, type: "مكية" },
+            { number: 51, name: "الذاريات", englishName: "Adh-Dhariyat", numberOfAyahs: 60, type: "مكية" },
+            { number: 52, name: "الطور", englishName: "At-Tur", numberOfAyahs: 49, type: "مكية" },
+            { number: 53, name: "النجم", englishName: "An-Najm", numberOfAyahs: 62, type: "مكية" },
+            { number: 54, name: "القمر", englishName: "Al-Qamar", numberOfAyahs: 55, type: "مكية" },
+            { number: 55, name: "الرحمن", englishName: "Ar-Rahman", numberOfAyahs: 78, type: "مدنية" },
+            { number: 56, name: "الواقعة", englishName: "Al-Waqi'ah", numberOfAyahs: 96, type: "مكية" },
+            { number: 57, name: "الحديد", englishName: "Al-Hadid", numberOfAyahs: 29, type: "مدنية" },
+            { number: 58, name: "المجادلة", englishName: "Al-Mujadilah", numberOfAyahs: 22, type: "مدنية" },
+            { number: 59, name: "الحشر", englishName: "Al-Hashr", numberOfAyahs: 24, type: "مدنية" },
+            { number: 60, name: "الممتحنة", englishName: "Al-Mumtahanah", numberOfAyahs: 13, type: "مدنية" },
+            { number: 61, name: "الصف", englishName: "As-Saf", numberOfAyahs: 14, type: "مدنية" },
+            { number: 62, name: "الجمعة", englishName: "Al-Jumu'ah", numberOfAyahs: 11, type: "مدنية" },
+            { number: 63, name: "المنافقون", englishName: "Al-Munafiqun", numberOfAyahs: 11, type: "مدنية" },
+            { number: 64, name: "التغابن", englishName: "At-Taghabun", numberOfAyahs: 18, type: "مدنية" },
+            { number: 65, name: "الطلاق", englishName: "At-Talaq", numberOfAyahs: 12, type: "مدنية" },
+            { number: 66, name: "التحريم", englishName: "At-Tahrim", numberOfAyahs: 12, type: "مدنية" },
+            { number: 67, name: "الملك", englishName: "Al-Mulk", numberOfAyahs: 30, type: "مكية" },
+            { number: 68, name: "القلم", englishName: "Al-Qalam", numberOfAyahs: 52, type: "مكية" },
+            { number: 69, name: "الحاقة", englishName: "Al-Haqqah", numberOfAyahs: 52, type: "مكية" },
+            { number: 70, name: "المعارج", englishName: "Al-Ma'arij", numberOfAyahs: 44, type: "مكية" },
+            { number: 71, name: "نوح", englishName: "Nuh", numberOfAyahs: 28, type: "مكية" },
+            { number: 72, name: "الجن", englishName: "Al-Jinn", numberOfAyahs: 28, type: "مكية" },
+            { number: 73, name: "المزمل", englishName: "Al-Muzzammil", numberOfAyahs: 20, type: "مكية" },
+            { number: 74, name: "المدثر", englishName: "Al-Muddaththir", numberOfAyahs: 56, type: "مكية" },
+            { number: 75, name: "القيامة", englishName: "Al-Qiyamah", numberOfAyahs: 40, type: "مكية" },
+            { number: 76, name: "الإنسان", englishName: "Al-Insan", numberOfAyahs: 31, type: "مدنية" },
+            { number: 77, name: "المرسلات", englishName: "Al-Mursalat", numberOfAyahs: 50, type: "مكية" },
+            { number: 78, name: "النبإ", englishName: "An-Naba", numberOfAyahs: 40, type: "مكية" },
+            { number: 79, name: "النازعات", englishName: "An-Nazi'at", numberOfAyahs: 46, type: "مكية" },
+            { number: 80, name: "عبس", englishName: "Abasa", numberOfAyahs: 42, type: "مكية" },
+            { number: 81, name: "التكوير", englishName: "At-Takwir", numberOfAyahs: 29, type: "مكية" },
+            { number: 82, name: "الإنفطار", englishName: "Al-Infitar", numberOfAyahs: 19, type: "مكية" },
+            { number: 83, name: "المطففين", englishName: "Al-Mutaffifin", numberOfAyahs: 36, type: "مكية" },
+            { number: 84, name: "الإنشقاق", englishName: "Al-Inshiqaq", numberOfAyahs: 25, type: "مكية" },
+            { number: 85, name: "البروج", englishName: "Al-Buruj", numberOfAyahs: 22, type: "مكية" },
+            { number: 86, name: "الطارق", englishName: "At-Tariq", numberOfAyahs: 17, type: "مكية" },
+            { number: 87, name: "الأعلى", englishName: "Al-A'la", numberOfAyahs: 19, type: "مكية" },
+            { number: 88, name: "الغاشية", englishName: "Al-Ghashiyah", numberOfAyahs: 26, type: "مكية" },
+            { number: 89, name: "الفجر", englishName: "Al-Fajr", numberOfAyahs: 30, type: "مكية" },
+            { number: 90, name: "البلد", englishName: "Al-Balad", numberOfAyahs: 20, type: "مكية" },
+            { number: 91, name: "الشمس", englishName: "Ash-Shams", numberOfAyahs: 15, type: "مكية" },
+            { number: 92, name: "الليل", englishName: "Al-Layl", numberOfAyahs: 21, type: "مكية" },
+            { number: 93, name: "الضحى", englishName: "Ad-Duha", numberOfAyahs: 11, type: "مكية" },
+            { number: 94, name: "الشرح", englishName: "Ash-Sharh", numberOfAyahs: 8, type: "مكية" },
+            { number: 95, name: "التين", englishName: "At-Tin", numberOfAyahs: 8, type: "مكية" },
+            { number: 96, name: "العلق", englishName: "Al-Alaq", numberOfAyahs: 19, type: "مكية" },
+            { number: 97, name: "القدر", englishName: "Al-Qadr", numberOfAyahs: 5, type: "مكية" },
+            { number: 98, name: "البينة", englishName: "Al-Bayyinah", numberOfAyahs: 8, type: "مدنية" },
+            { number: 99, name: "الزلزلة", englishName: "Az-Zalzalah", numberOfAyahs: 8, type: "مدنية" },
+            { number: 100, name: "العاديات", englishName: "Al-Adiyat", numberOfAyahs: 11, type: "مكية" },
+            { number: 101, name: "القارعة", englishName: "Al-Qari'ah", numberOfAyahs: 11, type: "مكية" },
+            { number: 102, name: "التكاثر", englishName: "At-Takathur", numberOfAyahs: 8, type: "مكية" },
+            { number: 103, name: "العصر", englishName: "Al-Asr", numberOfAyahs: 3, type: "مكية" },
+            { number: 104, name: "الهمزة", englishName: "Al-Humazah", numberOfAyahs: 9, type: "مكية" },
+            { number: 105, name: "الفيل", englishName: "Al-Fil", numberOfAyahs: 5, type: "مكية" },
+            { number: 106, name: "قريش", englishName: "Quraish", numberOfAyahs: 4, type: "مكية" },
+            { number: 107, name: "الماعون", englishName: "Al-Ma'un", numberOfAyahs: 7, type: "مكية" },
+            { number: 108, name: "الكوثر", englishName: "Al-Kawthar", numberOfAyahs: 3, type: "مكية" },
+            { number: 109, name: "الكافرون", englishName: "Al-Kafirun", numberOfAyahs: 6, type: "مكية" },
+            { number: 110, name: "النصر", englishName: "An-Nasr", numberOfAyahs: 3, type: "مدنية" },
+            { number: 111, name: "المسد", englishName: "Al-Masad", numberOfAyahs: 5, type: "مكية" },
+            { number: 112, name: "الإخلاص", englishName: "Al-Ikhlas", numberOfAyahs: 4, type: "مكية" },
+            { number: 113, name: "الفلق", englishName: "Al-Falaq", numberOfAyahs: 5, type: "مكية" },
+            { number: 114, name: "الناس", englishName: "An-Nas", numberOfAyahs: 6, type: "مكية" }
+        ];
+
+        // Sample Ayahs for demonstration (in real app, you'd load from API or database)
+        function generateSampleAyahs(surahNumber, count) {
+            const ayahs = [];
+            for (let i = 1; i <= count; i++) {
+                ayahs.push({
+                    number: i,
+                    text: `بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ${i}`
+                });
+            }
+            return ayahs;
+        }
+
+        // Render Surah List
+        function renderSurahList() {
+            const surahList = document.getElementById('surahList');
+            surahList.innerHTML = '';
+            
+            quranData.forEach(surah => {
+                const li = document.createElement('li');
+                li.className = 'surah-item';
+                li.onclick = () => loadSurah(surah.number);
+                li.innerHTML = `
+                    <span class="surah-number">${surah.number}</span>
+                    <span class="surah-name">${surah.name}</span>
+                    <span class="surah-detail">${surah.type} • ${surah.numberOfAyahs}</span>
+                `;
+                surahList.appendChild(li);
+            });
+        }
+
+        // Load Surah Content
+        function loadSurah(surahNumber) {
+            const surah = quranData.find(s => s.number === surahNumber);
+            if (!surah) return;
+
+            // Update active state in sidebar
+            document.querySelectorAll('.surah-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event?.target.closest('.surah-item')?.classList.add('active');
+
+            // Show loading message
+            const content = document.getElementById('quranContent');
+            content.innerHTML = '<div class="loading">جاري تحميل السورة...</div>';
+
+            // Generate content (in real app, you'd fetch from API)
+            setTimeout(() => {
+                displaySurahContent(surah);
+            }, 500);
+        }
+
+        // Display Surah Content
+        function displaySurahContent(surah) {
+            const content = document.getElementById('quranContent');
+            const ayahs = generateSampleAyahs(surah.number, surah.numberOfAyahs);
+
+            let ayahHtml = '';
+            ayahs.forEach(ayah => {
+                ayahHtml += `
+                    <div class="ayah">
+                        <span class="ayah-number">${ayah.number}</span>
+                        ${ayah.text}
+                    </div>
+                `;
+            });
+
+            content.innerHTML = `
+                <div class="surah-header">
+                    <h2>سورة ${surah.name}</h2>
+                    <p>${surah.type} - عدد الآيات: ${surah.numberOfAyahs}</p>
+                </div>
+                <div class="basmalah">
+                    ﷽
+                </div>
+                <div class="ayah-container">
+                    ${ayahHtml}
+                </div>
+            `;
+        }
+
+        // Filter Surahs
+        function filterSurahs() {
+            const searchText = document.getElementById('surahSearch').value.toLowerCase();
+            const surahItems = document.querySelectorAll('.surah-item');
+            
+            surahItems.forEach(item => {
+                const surahName = item.querySelector('.surah-name').textContent.toLowerCase();
+                if (surahName.includes(searchText)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSurahList();
+            // Load first surah by default
+            loadSurah(1);
+        });
+    </script>
+</body>
+</html>
